@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>은지의 뽑기 가게</title>
+    <style>
+        /* -------------------------------------------------------------
+           1. DESIGN SYSTEM & RE-NEON RETRO ARCADE
+        ------------------------------------------------------------- */
+        :root {
+            --bg-dark: #0f0c1b;
+            --neon-pink: #ff2a74;
+            --neon-blue: #00f5d4;
+            --neon-purple: #7b2cbf;
+            --neon-yellow: #ffee32;
+            --font-main: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-dark);
+            color: #fff;
+            overflow-x: hidden;
+            line-height: 1.6;
+            position: relative;
+        }
+
+        /* 🌌 움직이는 네온 샤인 배경 효과 */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(255, 42, 116, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(0, 245, 212, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 50% 10%, rgba(123, 44, 191, 0.2) 0%, transparent 50%);
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        /* 네온 텍스트 깜빡임 효과 */
+        @keyframes neonBlink {
+            0%, 100% { text-shadow: 0 0 10px var(--neon-pink), 0 0 20px var(--neon-pink), 0 0 40px var(--neon-pink); }
+            45%, 55% { text-shadow: 0 0 10px var(--neon-pink), 0 0 15px var(--neon-pink); opacity: 1; }
+            50% { opacity: 0.85; }
+        }
+
+        @keyframes neonBlinkBlue {
+            0%, 100% { text-shadow: 0 0 10px var(--neon-blue), 0 0 20px var(--neon-blue); }
+            50% { text-shadow: 0 0 5px var(--neon-blue); }
+        }
+
+        /* -------------------------------------------------------------
+           2. INTRO: HIGH-QUALITY GACHA MACHINE
+        ------------------------------------------------------------- */
+        #intro-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(10, 8, 20, 0.95);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 10000;
+            backdrop-filter: blur(10px);
+            transition: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .main-title-neon {
+            font-size: 3.5rem; font-weight: 900; color: #fff; margin-bottom: 40px; text-align: center;
+            animation: neonBlink 2.5s infinite;
+        }
+
+        .gacha-3d-box {
+            width: 320px; height: 480px;
+            background: linear-gradient(145deg, #ff477e, #d61c4e);
+            border: 8px solid #222; border-radius: 50px 50px 20px 20px;
+            position: relative; box-shadow: 0 20px 50px rgba(0,0,0,0.6), inset -10px -10px 20px rgba(0,0,0,0.2);
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        .gacha-header {
+            width: 80%; height: 40px; background: #111; margin-top: -20px;
+            border-radius: 10px; border: 4px solid #222;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--neon-blue); font-family: monospace; font-weight: bold;
+            box-shadow: 0 0 15px var(--neon-blue);
+            animation: neonBlinkBlue 2s infinite;
+        }
+
+        .gacha-display {
+            width: 90%; height: 220px;
+            background: linear-gradient(135deg, rgba(173, 216, 230, 0.25), rgba(240, 248, 255, 0.05));
+            margin-top: 20px; border: 6px solid #222; border-radius: 30px;
+            position: relative; overflow: hidden; backdrop-filter: blur(2px);
+        }
+
+        .capsule {
+            width: 45px; height: 45px; border-radius: 50%; position: absolute;
+            border: 2px solid rgba(0,0,0,0.2); box-shadow: inset -5px -5px 10px rgba(0,0,0,0.2), 3px 3px 5px rgba(0,0,0,0.3);
+        }
+        .c1 { top: 150px; left: 20px; background: linear-gradient(to bottom, #ff5e57 50%, #fff 50%); transform: rotate(15deg); }
+        .c2 { top: 160px; left: 80px; background: linear-gradient(to bottom, #1e90ff 50%, #fff 50%); transform: rotate(-10deg); }
+        .c3 { top: 155px; left: 140px; background: linear-gradient(to bottom, #ffa502 50%, #fff 50%); transform: rotate(45deg); }
+        .c4 { top: 165px; left: 200px; background: linear-gradient(to bottom, #2ed573 50%, #fff 50%); transform: rotate(-20deg); }
+        .c5 { top: 110px; left: 50px; background: linear-gradient(to bottom, #70a1ff 50%, #fff 50%); }
+        .c6 { top: 120px; left: 180px; background: linear-gradient(to bottom, #eccc68 50%, #fff 50%); }
+
+        .gacha-controls {
+            flex-grow: 1; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 15px;
+        }
+
+        .crank-base {
+            width: 80px; height: 80px; background: #ccc; border: 6px solid #222;
+            border-radius: 50%; position: relative; display: flex; justify-content: center; align-items: center; cursor: pointer;
+            box-shadow: 0 5px 0 #777;
+        }
+        .crank-handle { width: 90%; height: 20px; background: #222; border-radius: 10px; transition: transform 0.5s ease-in-out; }
+        .coin-slot { width: 40px; height: 10px; background: #111; border-radius: 5px; margin-top: 10px; }
+
+        .draw-button-v2 {
+            margin-top: 30px; padding: 18px 50px; font-size: 1.4rem; font-weight: 900;
+            color: #fff; background: var(--neon-purple); border: 4px solid #fff; border-radius: 50px;
+            cursor: pointer; box-shadow: 0 0 20px var(--neon-purple); transition: all 0.2s;
+        }
+        .draw-button-v2:hover { filter: brightness(1.2); transform: scale(1.05); }
+
+        /* -------------------------------------------------------------
+           3. MAIN PAGE LAYOUT
+        ------------------------------------------------------------- */
+        #main-portfolio { display: none; opacity: 0; transition: opacity 0.5s; }
+
+        .neon-nav {
+            position: fixed; top: 0; left: 0; width: 100%;
+            background: rgba(15, 12, 27, 0.9); border-bottom: 2px solid var(--neon-pink);
+            padding: 15px 5%; display: flex; justify-content: space-between; align-items: center;
+            z-index: 9000; box-shadow: 0 0 15px rgba(255, 42, 116, 0.3);
+        }
+
+        .hero-section {
+            height: 85vh; display: flex; flex-direction: column; justify-content: center;
+            align-items: center; text-align: center;
+        }
+
+        .neon-main-title {
+            font-size: 4.5rem; font-weight: 900; margin-bottom: 20px;
+            color: #fff; animation: neonBlink 3s infinite;
+        }
+
+        /* -------------------------------------------------------------
+           4. CARDS & CONTENT
+        ------------------------------------------------------------- */
+        .container { max-width: 1000px; margin: 0 auto; padding: 60px 20px 120px 20px; }
+
+        .neon-card {
+            background: rgba(255, 255, 255, 0.04); border: 2px solid var(--neon-purple);
+            border-radius: 24px; padding: 40px; margin-bottom: 60px; position: relative;
+            box-shadow: 0 0 15px rgba(123, 44, 191, 0.2); transition: all 0.3s ease;
+        }
+        .neon-card:hover {
+            border-color: var(--neon-blue); box-shadow: 0 0 25px rgba(0, 245, 212, 0.3);
+            transform: translateY(-4px);
+        }
+
+        .card-label {
+            position: absolute; top: -16px; left: 30px;
+            background: var(--neon-pink); color: #fff; padding: 6px 20px;
+            font-size: 0.95rem; font-weight: 900; border-radius: 8px;
+            box-shadow: 0 0 10px var(--neon-pink);
+        }
+
+        /* 프로필 레이아웃 */
+        .profile-wrapper { display: grid; grid-template-columns: 260px 1fr; gap: 40px; align-items: center; }
+        .profile-img {
+            width: 260px; height: 260px; border: 3px solid var(--neon-blue); border-radius: 20px;
+            display: flex; align-items: center; justify-content: center; font-size: 7rem;
+            background: #191430; box-shadow: 0 0 20px rgba(0, 245, 212, 0.2);
+        }
+        .profile-info h2 { font-size: 2.6rem; margin-bottom: 12px; color: #fff; }
+        .profile-info .tags { margin-bottom: 25px; }
+        .profile-info .tags span {
+            background: rgba(0, 245, 212, 0.15); color: var(--neon-blue); border: 1px solid var(--neon-blue);
+            padding: 5px 15px; border-radius: 30px; margin-right: 12px; font-weight: bold;
+        }
+
+        /* 스탯/성격 바 */
+        .stat-row { margin-top: 20px; }
+        .stat-label { display: flex; justify-content: space-between; margin-bottom: 8px; font-weight: bold; font-size: 1rem; }
+        .stat-bar { height: 14px; background: #1c1836; border-radius: 10px; overflow: hidden; border: 1px solid #333; }
+        .stat-fill { height: 100%; background: linear-gradient(90deg, var(--neon-pink), var(--neon-purple)); width: 0; transition: 1.5s cubic-bezier(0.1, 1, 0.1, 1); }
+
+        /* 정보 리스트 그리드 */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        .info-box {
+            background: rgba(255,255,255,0.02); border: 1px solid #342e56; padding: 25px; border-radius: 16px;
+            border-left: 5px solid var(--neon-yellow);
+        }
+        .info-box h3 { color: var(--neon-yellow); font-size: 1.3rem; margin-bottom: 15px; }
+        .info-box ul { list-style: none; }
+        .info-box ul li { position: relative; padding-left: 25px; margin-bottom: 12px; font-weight: 600; font-size: 1.05rem; }
+        .info-box ul li::before { content: "🕹️"; position: absolute; left: 0; top: 1px; }
+
+        /* 플레이리스트 추천 */
+        .music-item {
+            display: flex; align-items: center; gap: 20px; padding: 18px;
+            background: rgba(255,255,255,0.02); border: 1px solid #2d264f; border-radius: 12px; margin-bottom: 12px;
+        }
+        .music-item .icon { font-size: 1.6rem; color: var(--neon-pink); text-shadow: 0 0 10px var(--neon-pink); }
+        .music-details b { font-size: 1.15rem; color: #fff; }
+        .music-details p { font-size: 0.9rem; color: #aaa; margin-top: 3px; }
+
+        /* 해보고 싶은 일 위시 박스 */
+        .wish-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .wish-card {
+            background: rgba(123, 44, 191, 0.1); border: 2px dashed var(--neon-purple);
+            border-radius: 16px; padding: 25px; text-align: center; font-size: 1.1rem; font-weight: bold;
+            transition: 0.3s; color: var(--neon-yellow);
+        }
+        .wish-card:hover { border-color: var(--neon-blue); background: rgba(0, 245, 212, 0.05); }
+
+        /* -------------------------------------------------------------
+           5. FOOD RECOMMENDATION: LUXURY GACHA MACHINE & MODAL POPUP
+        ------------------------------------------------------------- */
+        .luxury-gacha-container {
+            background: linear-gradient(180deg, #181335 0%, #0d0a1d 100%);
+            border: 3px solid var(--neon-blue); border-radius: 35px; padding: 50px; text-align: center;
+            box-shadow: 0 0 30px rgba(0, 245, 212, 0.2); position: relative; overflow: hidden;
+        }
+        .luxury-gacha-container::after {
+            content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 6px;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-pink), var(--neon-yellow));
+        }
+
+        .luxury-machine-body {
+            width: 150px; height: 180px; background: linear-gradient(135deg, #2b1f54, #120d26);
+            margin: 30px auto; border-radius: 24px; border: 4px solid var(--neon-yellow);
+            box-shadow: 0 0 20px rgba(255, 238, 50, 0.3); display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+
+        .luxury-button {
+            width: 70px; height: 70px; background: radial-gradient(#ff2a74, #b50e45);
+            border-radius: 50%; border: 4px solid #fff; cursor: pointer;
+            box-shadow: 0 0 15px var(--neon-pink), inset 0 4px 10px rgba(255,255,255,0.4);
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+        .luxury-button:active { transform: scale(0.92); box-shadow: 0 0 5px var(--neon-pink); }
+
+        /* 당첨 창 (Modal Popup) 스타일 */
+        .gacha-modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(5, 4, 10, 0.85); backdrop-filter: blur(8px);
+            z-index: 10000; display: flex; justify-content: center; align-items: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
+        }
+        .gacha-modal-overlay.open { opacity: 1; pointer-events: auto; }
+
+        @keyframes popupScale {
+            0% { transform: scale(0.7); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .gacha-modal-content {
+            background: #1b1638; border: 4px solid var(--neon-yellow); border-radius: 30px;
+            width: 90%; max-width: 450px; padding: 40px; text-align: center;
+            box-shadow: 0 0 40px rgba(255, 238, 50, 0.4); transform: scale(0.7);
+        }
+        .gacha-modal-overlay.open .gacha-modal-content { animation: popupScale 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+
+        .modal-capsule-visual {
+            font-size: 5rem; margin-bottom: 20px;
+        }
+        .modal-result-text { font-size: 2rem; font-weight: 900; color: #fff; margin: 20px 0; text-shadow: 0 0 10px var(--neon-blue); }
+
+        .modal-close-btn {
+            background: var(--neon-pink); color: #fff; font-weight: 900; font-size: 1.1rem;
+            border: none; padding: 12px 35px; border-radius: 12px; cursor: pointer;
+            box-shadow: 0 0 15px var(--neon-pink); transition: 0.2s;
+        }
+        .modal-close-btn:hover { filter: brightness(1.2); }
+
+        footer { text-align: center; padding: 60px; color: #444; border-top: 1px solid #1a1533; font-weight: bold; }
+
+        /* 스크롤 애니메이션 클래스 */
+        .fade-in-section { opacity: 0; transform: translateY(40px); transition: 0.8s cubic-bezier(0.1, 1, 0.1, 1); }
+        .fade-in-section.active { opacity: 1; transform: translateY(0); }
+
+        @keyframes shake {
+            0%, 100% { transform: translate(0, 0); }
+            20% { transform: translate(-4px, 2px); }
+            40% { transform: translate(4px, -2px); }
+            60% { transform: translate(-4px, -2px); }
+            80% { transform: translate(4px, 2px); }
+        }
+        .machine-shake { animation: shake 0.4s infinite; }
+    </style>
+</head>
+<body>
+
+    <div id="intro-overlay">
+        <h1 class="main-title-neon">은지의 뽑기 가게</h1>
+        <div class="gacha-3d-box" id="machine-body">
+            <div class="gacha-header">INSERT COIN : 2026</div>
+            <div class="gacha-display">
+                <div class="capsule c1"></div><div class="capsule c2"></div>
+                <div class="capsule c3"></div><div class="capsule c4"></div>
+                <div class="capsule c5"></div><div class="capsule c6"></div>
+            </div>
+            <div class="gacha-controls">
+                <div class="crank-base" onclick="handleCrank()">
+                    <div class="crank-handle" id="crank-handle"></div>
+                </div>
+                <div class="coin-slot"></div>
+            </div>
+        </div>
+        <button class="draw-button-v2" onclick="openGachaShop()">가게 들어가기 START</button>
+    </div>
+
+    <div id="main-portfolio">
+        
+        <nav class="neon-nav">
+            <h2 style="color: var(--neon-pink); font-weight: 900; letter-spacing: 1px;">은지의 뽑기 가게</h2>
+            <div style="font-weight: bold; font-size: 0.9rem;">
+                <span id="sound-btn" onclick="toggleSound()" style="cursor:pointer; color: var(--neon-blue);">[ 🔇 SOUND OFF ]</span>
+            </div>
+        </nav>
+
+        <section class="hero-section">
+            <h1 class="neon-main-title">은지의 뽑기 가게</h1>
+            <p id="typing-text" style="font-size: 1.3rem; color: #bbb; min-height: 30px; font-weight: 600;"></p>
+        </section>
+
+        <div class="container">
+            
+            <section class="neon-card fade-in-section">
+                <div class="card-label">CHARACTER SELECT</div>
+                <div class="profile-wrapper">
+                    <div class="profile-img">🧸</div>
+                    <div class="profile-info">
+                        <div class="tags"><span>#맛잘알</span><span>#똥꼬</span></div>
+                        <h2>정은지 <small style="font-size: 1.1rem; color: #666; font-weight: bold;">Jeong Eunji</small></h2>
+                        <p style="color: #aaa; font-size: 1.1rem;">
+                            낙천적이고 밝은 매력을 가득 가지고 있으면서도, 한편으로는 차분하고 진중한 면도 함께 지니고 있습니다. 
+                            좋아하는 것들과 행복한 계획들로 일상을 채워나가는 중입니다.
+                        </p>
+                        <div style="margin-top: 30px;">
+                            <div class="stat-row">
+                                <div class="stat-label"><span>낙천적 & 밝은 에너지</span><span>95%</span></div>
+                                <div class="stat-bar"><div class="stat-fill" data-width="95%"></div></div>
+                            </div>
+                            <div class="stat-row">
+                                <div class="stat-label"><span>차분함 & 진중함</span><span>65%</span></div>
+                                <div class="stat-bar"><div class="stat-fill" data-width="65%"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="grid-2 fade-in-section">
+                <div class="info-box">
+                    <h3>MY HOBBY</h3>
+                    <ul>
+                        <li>먹고 싶은 음식 리스트 알차게 세우기</li>
+                        <li>오락실에서 짜릿하게 인형 뽑기 하기</li>
+                        <li>노래방에서 신나게 노래 부르기</li>
+                    </ul>
+                </div>
+
+                <div class="info-box" style="border-left-color: var(--neon-blue);">
+                    <h3>LOVE IT</h3>
+                    <ul>
+                        <li>세상의 모든 다양하고 맛있는 음식들</li>
+                        <li>무엇과도 바꿀 수 없는 소중한 내 동생 🤍</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section class="neon-card fade-in-section" style="margin-top: 60px;">
+                <div class="card-label">EUNJI'S PLAYLIST</div>
+                <p style="color: #888; margin-bottom: 20px; font-weight: bold;">🎧 들으면 기분 좋아지는 취향 가득한 곡 추천</p>
+                <div class="music-item">
+                    <div class="icon">🍂</div>
+                    <div class="music-details"><b>이름이 맘에 든다는 이유만으로</b><p>가을방학</p></div>
+                </div>
+                <div class="music-item">
+                    <div class="icon">☀️</div>
+                    <div class="music-details"><b>Love Shine</b><p>검정치마</p></div>
+                </div>
+                <div class="music-item">
+                    <div class="icon">🌸</div>
+                    <div class="music-details"><b>입춘</b><p>한로로</p></div>
+                </div>
+            </section>
+
+            <section class="fade-in-section" style="margin-top: 60px; margin-bottom: 80px;">
+                <h2 style="font-size: 1.8rem; font-weight: 900; margin-bottom: 30px; color: var(--neon-blue); text-shadow: 0 0 10px rgba(0,245,212,0.3);">WISH MISSION LIST</h2>
+                <div class="wish-grid">
+                    <div class="wish-card">🕹️ 인형뽑기 가게 사장</div>
+                    <div class="wish-card" style="color: var(--neon-pink); border-color: var(--neon-pink);">🎥 먹방 유튜버</div>
+                    <div class="wish-card" style="color: var(--neon-blue); border-color: var(--neon-blue);">🍧 요아정 사장</div>
+                </div>
+            </section>
+
+            <section class="luxury-gacha-container fade-in-section">
+                <h2 style="color: var(--neon-yellow); font-size: 2rem; font-weight: 900; text-shadow: 0 0 10px rgba(255,238,50,0.3);">PREMIUM MENU GACHA</h2>
+                <p style="color: #aaa; margin-top: 5px; font-weight: 500;">오늘 은지가 강력히 추천하는 행운의 메뉴 캡슐을 뽑아보세요!</p>
+                <div class="luxury-machine-body" id="luxury-machine">
+                    <div class="luxury-button" onclick="rollMenuLuxury()"></div>
+                </div>
+                <p style="color: #666; font-size: 0.9rem; font-weight: bold;">GOLDEN BUTTON CLICK</p>
+            </section>
+
+        </div>
+
+        <div class="gacha-modal-overlay" id="gacha-modal">
+            <div class="gacha-modal-content">
+                <div class="modal-capsule-visual">🎁</div>
+                <h3 style="color: var(--neon-yellow); font-size: 1.3rem; font-weight: 800;">GACHA SUCCESS!</h3>
+                <div class="modal-result-text" id="modal-result-food">엽떡+주먹밥</div>
+                <p style="color: #aaa; margin-bottom: 25px; font-size: 0.95rem; font-weight: 500;">오늘의 추천 메뉴로 맛있는 한 끼 어떠신가요?</p>
+                <button class="modal-close-btn" onclick="closeModal()">CONFIRM</button>
+            </div>
+        </div>
+
+        <footer>
+            <p>© 2026 은지의 뽑기 가게. ALL RIGHTS RESERVED.</p>
+        </footer>
+
+    </div>
+
+    <script>
+        // --- 1. 사운드 이펙트 신디사이저 ---
+        let audioCtx = null;
+        let isMuted = true;
+
+        function playTone(freq, dur, type='square', vol=0.08) {
+            if (isMuted) return;
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            let osc = audioCtx.createOscillator();
+            let gain = audioCtx.createGain();
+            osc.type = type; osc.frequency.value = freq;
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(); osc.stop(audioCtx.currentTime + dur);
+        }
+
+        function toggleSound() {
+            isMuted = !isMuted;
+            document.getElementById('sound-btn').innerText = isMuted ? "[ 🔇 SOUND OFF ]" : "[ 🔊 SOUND ON ]";
+            if (!isMuted) { playTone(523, 0.08); setTimeout(() => playTone(659, 0.08), 80); }
+        }
+
+        // --- 2. 메인 첫 페이지 크랭크 레버 동작 ---
+        let isCranking = false;
+        function handleCrank() {
+            if (isCranking) return;
+            isCranking = true;
+            playTone(260, 0.15, 'sawtooth');
+            document.getElementById('crank-handle').style.transform = "rotate(360deg)";
+            document.getElementById('machine-body').classList.add('machine-shake');
+            
+            setTimeout(() => {
+                document.getElementById('crank-handle').style.transform = "rotate(0deg)";
+                document.getElementById('machine-body').classList.remove('machine-shake');
+                isCranking = false;
+            }, 600);
+        }
+
+        function openGachaShop() {
+            handleCrank();
+            setTimeout(() => {
+                // 🕹️ 사다리 게임풍 "띠리디리띠띠~" 특유의 도레미솔 8비트 상승 음계 효과 구현
+                let ladderNotes = [261.63, 329.63, 392.00, 523.25, 659.25, 783.99, 1046.50];
+                ladderNotes.forEach((f, i) => {
+                    setTimeout(() => {
+                        playTone(f, 0.09, 'square', 0.1);
+                    }, i * 70);
+                });
+
+                const intro = document.getElementById('intro-overlay');
+                intro.style.transform = "translateY(-100%)";
+                intro.style.opacity = "0";
+
+                const main = document.getElementById('main-portfolio');
+                main.style.display = "block";
+                setTimeout(() => {
+                    main.style.opacity = "1";
+                    startTyping();
+                    document.querySelectorAll('.stat-fill').forEach(bar => bar.style.width = bar.getAttribute('data-width'));
+                }, 400);
+            }, 700);
+        }
+
+        // --- 3. 타이핑 연출 ---
+        const introText = "맛잘알 낙천주의자 은지의 공간에 오신 것을 환영합니다! 🎮";
+        let textIdx = 0;
+        function startTyping() {
+            if (textIdx < introText.length) {
+                document.getElementById('typing-text').textContent += introText.charAt(textIdx);
+                textIdx++; setTimeout(startTyping, 65);
+            }
+        }
+
+        // --- 4. 고급 음식 가챠 및 모달 창 시스템 ---
+        const foods = ["🌶️ 엽떡 + 주먹밥", "🧋 버블티", "🍜 까르보불닭", "🍗 슈프림치킨", "🍣 대왕연어초밥", "🥣 회덮밥"];
+        let isRolling = false;
+
+        function rollMenuLuxury() {
+            if (isRolling) return;
+            isRolling = true;
+            
+            const machine = document.getElementById('luxury-machine');
+            machine.classList.add('machine-shake');
+            
+            let timer = setInterval(() => playTone(Math.random() * 200 + 200, 0.05, 'sawtooth'), 60);
+
+            setTimeout(() => {
+                clearInterval(timer);
+                machine.classList.remove('machine-shake');
+                
+                const finalPick = foods[Math.floor(Math.random() * foods.length)];
+                document.getElementById('modal-result-food').innerText = finalPick;
+                
+                // 가챠 뽑기 성공 사다리 마무리 풍 축하 리스트음
+                playTone(523, 0.1); setTimeout(() => playTone(659, 0.1), 80); setTimeout(() => playTone(1046, 0.35), 160);
+
+                document.getElementById('gacha-modal').classList.add('open');
+                isRolling = false;
+            }, 1200);
+        }
+
+        function closeModal() {
+            document.getElementById('gacha-modal').classList.remove('open');
+            playTone(440, 0.08, 'sine');
+        }
+
+        // 스크롤 트래킹 등장 연출
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('active'); });
+        }, { threshold: 0.15 });
+        document.querySelectorAll('.fade-in-section').forEach(el => observer.observe(el));
+    </script>
+</body>
+</html>
